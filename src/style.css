@@ -45,3 +45,18 @@ li { padding: 0.65rem 0; border-top: 1px solid #dce6df; }
 li label { display: flex; align-items: center; gap: 0.5rem; overflow-wrap: anywhere; }
 li small { padding-left: 1.65rem; }
 [role="alert"] { color: #9b2929; }
+
+.actions { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+.actions button { min-height: 2.5rem; }
+.filters { margin-bottom: 0.9rem; }
+button.secondary, button.danger {
+  background: #fff;
+  border: 1px solid #98aa9f;
+  color: #172b23;
+}
+button.danger { color: #9b2929; border-color: #d9b5b5; }
+button[aria-pressed="true"] { background: #e3f2e9; border-color: #146247; color: #124b37; }
+
+li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; }
+li > div:first-child { min-width: 0; }
+li .locked { padding-left: 0; }

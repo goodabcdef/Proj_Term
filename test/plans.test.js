@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createPlan, summarizePlans, toggleCompletion } from '../src/plans.js';
+import { createPlan, editPlan, filterPlans, summarizePlans, toggleCompletion } from '../src/plans.js';
 
 const input = { title: ' 자료구조 복습 ', subject: ' 자료구조 ', dueDate: '2026-12-14' };
 const plan = createPlan(input, 'plan-1');
@@ -29,4 +29,29 @@ test('계획이 없으면 0%, 3개 중 1개 완료하면 33%다', () => {
   assert.deepEqual(summarizePlans([plan, plan, toggleCompletion(plan)]), {
     total: 3, completed: 1, percent: 33,
   });
+});
+
+test('수정 시 기존 계획 ID와 상태를 유지하고 입력을 검증한다', () => {
+  const edited = editPlan(plan, { ...input, title: ' 새 제목 ' });
+  assert.equal(edited.title, '새 제목');
+  assert.equal(edited.id, plan.id);
+  assert.equal(edited.status, plan.status);
+  assert.equal(plan.title, '자료구조 복습');
+  assert.throws(() => editPlan(plan, { ...input, subject: ' ' }), /과목/);
+});
+
+test('완료한 계획은 완료를 해제한 뒤 수정할 수 있다', () => {
+  const done = toggleCompletion(plan);
+  assert.throws(() => editPlan(done, input), /해제/);
+  assert.equal(editPlan(toggleCompletion(done), input).status, 'todo');
+});
+
+test('전체, 미완료, 완료 필터를 적용하며 달성률은 전체를 기준으로 계산한다', () => {
+  const done = toggleCompletion(createPlan(input, 'plan-2'));
+  const plans = [plan, done];
+  assert.deepEqual(filterPlans(plans, 'all'), plans);
+  assert.deepEqual(filterPlans(plans, 'todo'), [plan]);
+  assert.deepEqual(filterPlans(plans, 'done'), [done]);
+  assert.deepEqual(filterPlans([], 'done'), []);
+  assert.equal(summarizePlans(plans).percent, 50);
 });

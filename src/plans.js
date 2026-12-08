@@ -1,4 +1,4 @@
-export function createPlan({ title, subject, dueDate }, id = crypto.randomUUID()) {
+function validateFields({ title, subject, dueDate }) {
   const name = title.trim();
   const course = subject.trim();
   if (!name || name.length > 80) throw new Error('제목을 1~80자로 입력해 주세요.');
@@ -8,16 +8,35 @@ export function createPlan({ title, subject, dueDate }, id = crypto.randomUUID()
       date.toISOString().slice(0, 10) !== dueDate) {
     throw new Error('올바른 마감일을 입력해 주세요.');
   }
-  return { id, title: name, subject: course, dueDate, status: 'todo' };
+  return { title: name, subject: course, dueDate };
+}
+
+export function createPlan(input, id = crypto.randomUUID()) {
+  return { id, ...validateFields(input), status: 'todo' };
+}
+
+export function editPlan(plan, input) {
+  if (plan.status === 'done') throw new Error('완료 표시를 해제한 뒤 수정해 주세요.');
+  return { ...plan, ...validateFields(input) };
 }
 
 export function toggleCompletion(plan) {
   return { ...plan, status: plan.status === 'todo' ? 'done' : 'todo' };
 }
 
+const filterStrategies = {
+  all: () => true,
+  todo: (plan) => plan.status === 'todo',
+  done: (plan) => plan.status === 'done',
+};
+
+export function filterPlans(plans, filter) {
+  return plans.filter(filterStrategies[filter]);
+}
+
 export function summarizePlans(plans) {
   const total = plans.length;
-  const completed = plans.filter((plan) => plan.status === 'done').length;
+  const completed = filterPlans(plans, 'done').length;
   const percent = total ? Math.round(completed / total * 100) : 0;
   return { total, completed, percent };
 }
