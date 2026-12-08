@@ -57,6 +57,10 @@ Firebase 에뮬레이터에서 소유자의 등록·수정·삭제, 비로그인
 npx firebase-tools emulators:exec --only auth,firestore --project demo-study-plan "node --test checks/firebase.mjs"
 ```
 
+## GitHub Actions
+
+`main`에 푸시하거나 `main`을 대상으로 PR을 열면 자동 설치, 단위 테스트, 프런트엔드 빌드, Firebase 접근 규칙 테스트가 실행됩니다. 접근 규칙 테스트는 로컬 에뮬레이터와 `demo-study-plan` 프로젝트 ID를 사용합니다.
+
 ## 남은 작업
 
 - 실제 Firebase 프로젝트에 규칙을 게시하고 계정별 동작 확인

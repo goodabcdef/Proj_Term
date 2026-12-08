@@ -1,0 +1,39 @@
+name: Verify study plan
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Build and test
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Install npm dependencies
+        run: npm ci
+      - name: Run unit tests
+        run: npm test
+      - name: Build frontend
+        run: npm run build
+      - name: Set up Java for Firestore Emulator
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Test Firebase access rules
+        run: npx --yes firebase-tools@15.38.1 emulators:exec --only auth,firestore --project demo-study-plan "node --test checks/firebase.mjs"
