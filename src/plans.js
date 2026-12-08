@@ -11,7 +11,13 @@ function validateFields({ title, subject, dueDate }) {
   return { title: name, subject: course, dueDate };
 }
 
-export function createPlan(input, id = crypto.randomUUID()) {
+// getRandomValues is available on the JCloud HTTP endpoint.
+function newPlanId() {
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  return Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
+}
+
+export function createPlan(input, id = newPlanId()) {
   return { id, ...validateFields(input), status: 'todo' };
 }
 

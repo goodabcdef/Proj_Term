@@ -61,6 +61,14 @@ npx firebase-tools emulators:exec --only auth,firestore --project demo-study-pla
 
 `main`에 푸시하거나 `main`을 대상으로 PR을 열면 자동 설치, 단위 테스트, 프런트엔드 빌드, Firebase 접근 규칙 테스트가 실행됩니다. 접근 규칙 테스트는 로컬 에뮬레이터와 `demo-study-plan` 프로젝트 ID를 사용합니다.
 
+## JCloud 배포
+
+프런트엔드는 JCloud 인스턴스에서 Nginx로 제공됩니다. `npm run build`로 생성한 `dist/`만 웹 루트에 배포하며 Firebase 인증·저장은 기존 Firebase 프로젝트를 사용합니다.
+
+[배포된 학습 계획 서비스](http://s.jedutools.io:23080/)
+
+학교가 할당한 이 주소는 HTTP입니다. 시연에는 다른 서비스와 비밀번호를 공유하지 않는 과제용 계정을 사용합니다.
+
 ## 남은 작업
 
 - 실제 Firebase 프로젝트에 규칙을 게시하고 계정별 동작 확인

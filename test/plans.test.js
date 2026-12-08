@@ -55,3 +55,10 @@ test('전체, 미완료, 완료 필터를 적용하며 달성률은 전체를 �
   assert.deepEqual(filterPlans([], 'done'), []);
   assert.equal(summarizePlans(plans).percent, 50);
 });
+
+test('별도 ID를 넘기지 않으면 128비트 ID를 생성한다', () => {
+  const first = createPlan(input).id;
+  const second = createPlan(input).id;
+  assert.match(first, /^[0-9a-f]{32}$/);
+  assert.notEqual(first, second);
+});
