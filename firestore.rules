@@ -1,0 +1,26 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{userId}/plans/{planId} {
+      function ownsPath() {
+        return request.auth != null && request.auth.uid == userId;
+      }
+
+      function validPlan(p) {
+        let fields = ['title', 'subject', 'dueDate', 'status'];
+        return p.keys().hasAll(fields) && p.keys().hasOnly(fields)
+          && p.title is string && p.title.size() >= 1 && p.title.size() <= 80
+          && p.subject is string && p.subject.size() >= 1 && p.subject.size() <= 30
+          && p.dueDate is string && p.dueDate.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+          && p.status in ['todo', 'done'];
+      }
+
+      allow read, delete: if ownsPath();
+      allow create: if ownsPath() && validPlan(request.resource.data)
+        && request.resource.data.status == 'todo';
+      allow update: if ownsPath() && validPlan(request.resource.data)
+        && (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+          || (resource.data.status == 'todo' && request.resource.data.status == 'todo'));
+    }
+  }
+}

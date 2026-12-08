@@ -15,13 +15,24 @@ export function createPlan(input, id = crypto.randomUUID()) {
   return { id, ...validateFields(input), status: 'todo' };
 }
 
+// State controls the edit and completion operations for each plan status.
+const planStates = {
+  todo: {
+    edit: (plan, input) => ({ ...plan, ...validateFields(input) }),
+    toggle: (plan) => ({ ...plan, status: 'done' }),
+  },
+  done: {
+    edit: () => { throw new Error('완료 표시를 해제한 뒤 수정해 주세요.'); },
+    toggle: (plan) => ({ ...plan, status: 'todo' }),
+  },
+};
+
 export function editPlan(plan, input) {
-  if (plan.status === 'done') throw new Error('완료 표시를 해제한 뒤 수정해 주세요.');
-  return { ...plan, ...validateFields(input) };
+  return planStates[plan.status].edit(plan, input);
 }
 
 export function toggleCompletion(plan) {
-  return { ...plan, status: plan.status === 'todo' ? 'done' : 'todo' };
+  return planStates[plan.status].toggle(plan);
 }
 
 const filterStrategies = {
